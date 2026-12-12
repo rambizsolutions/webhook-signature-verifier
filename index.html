@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Webhook Signature Verifier</title>
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<header>
+  <h1>Webhook Signature Verifier</h1>
+  <p class="sub">Recompute HMAC-SHA256 / SHA1 in your browser and find out which canonical string your provider actually signed.</p>
+</header>
+
+<main>
+  <section class="card">
+    <h2>1. Inputs</h2>
+    <label for="body">Raw request body (exactly as received)</label>
+    <textarea id="body" spellcheck="false" placeholder='{"id":"evt_1","amount":100}'></textarea>
+
+    <label for="secret">Shared secret</label>
+    <input id="secret" type="password" spellcheck="false" autocomplete="off" placeholder="whsec_...">
+
+    <label for="signature">Signature header value</label>
+    <input id="signature" spellcheck="false" placeholder="t=1700000000,v1=ab12... or plain hex/base64">
+
+    <fieldset>
+      <legend>Algorithms</legend>
+      <label class="inline"><input type="checkbox" id="algSha256" checked> SHA-256</label>
+      <label class="inline"><input type="checkbox" id="algSha1"> SHA-1</label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Gotcha toggles (variants tried)</legend>
+      <label class="inline"><input type="checkbox" id="optTrailingNewline" checked> Append trailing newline</label>
+      <label class="inline"><input type="checkbox" id="optStripTrailingNewline" checked> Strip trailing newline</label>
+      <label class="inline"><input type="checkbox" id="optReserialize" checked> Re-serialize JSON (compact)</label>
+      <label class="inline"><input type="checkbox" id="optReserializeSorted" checked> Re-serialize JSON (sorted keys)</label>
+      <label class="inline"><input type="checkbox" id="optTimestampPrefix" checked> Timestamp prefix (Stripe t=,v1=)</label>
+      <label class="inline"><input type="checkbox" id="optTimestampDot" checked> Timestamp + "." prefix</label>
+    </fieldset>
+
+    <button id="run" type="button">Verify</button>
+    <p id="status" class="status" role="status"></p>
+  </section>
+
+  <section class="card" id="resultsCard" hidden>
+    <h2>2. Results</h2>
+    <p id="verdict" class="verdict"></p>
+    <div id="matches"></div>
+    <h3>All variants tried</h3>
+    <div class="tablewrap">
+      <table id="variants">
+        <thead>
+          <tr><th>Alg</th><th>Variant</th><th>Canonical string</th><th>Hex</th><th>Base64</th><th>Match</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Runs entirely offline. Nothing is sent anywhere.</p>
+</footer>
+
+<script src="assets/logic.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
